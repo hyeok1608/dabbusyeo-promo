@@ -1,0 +1,234 @@
+"""다뿌셔 릴스 자동 게시 (알까기 택틱스 자동 게시 코드를 바탕으로 만듦)
+
+매일 SLOTS 시각마다 queue.csv 에서 맨 위의 ready 한 줄을 인스타그램 릴스로 올리고 결과를 적습니다.
+  python post.py wait    곧 게시 시각이면 기다렸다가 올림 (예약 실행)
+  python post.py post    지난 게시 시각의 몫이 남았을 때만 바로 올림
+  python post.py check   열쇠와 계정만 확인 (아무것도 올리지 않음)
+"""
+import csv, os, re, subprocess, sys, time
+from datetime import datetime, timedelta, timezone
+from urllib.parse import quote
+import requests
+
+KST = timezone(timedelta(hours=9))
+SLOTS = ('12:30', '20:00')   # 하루 2개
+LATE_HOURS = 4               # 이보다 늦으면 그 시각의 몫은 건너뜀 (한꺼번에 몰아 올리지 않게)
+TRIES = 3
+USERNAME = 'dabbusyeo_asmr'  # 다른 계정에는 절대 올리지 않음
+HOST = 'https://graph.facebook.com/v26.0'
+UPLOAD = 'https://rupload.facebook.com/ig-api-upload/v26.0'
+QUEUE = 'queue.csv'
+FIELDS = ['id', 'video', 'cover_ms', 'text', 'status', 'slot', 'tries', 'result']
+
+
+def now():
+    return datetime.now(KST)
+
+
+def log(*a):
+    print(now().strftime('[%m-%d %H:%M:%S]'), *a, flush=True)
+
+
+def key():
+    return os.environ.get('IG_TOKEN', '').strip()
+
+
+def redact(x):
+    x, k = str(x), key()
+    if k:
+        x = x.replace(k, '***').replace(quote(k, safe=''), '***')
+    return re.sub(r'(access_token=|input_token=)[^&\s\'")]+', r'\1***', x)
+
+
+def call(method, url, **kw):
+    try:
+        r = requests.request(method, url, **{'timeout': 60, **kw})
+    except requests.RequestException as e:
+        raise RuntimeError('서버 연결 실패: ' + redact(e)[:200]) from None
+    try:
+        b = r.json()
+    except ValueError:
+        b = {'error': r.text[:200]}
+    if r.status_code >= 400 or 'error' in b:
+        e = b.get('error', b)
+        raise RuntimeError(redact(f"{r.status_code} {e.get('message', e) if isinstance(e, dict) else e}"))
+    return b
+
+
+def get(path, **p):
+    return call('GET', f'{HOST}/{path}', params={**p, 'access_token': key()})
+
+
+def post(path, **p):
+    return call('POST', f'{HOST}/{path}', data={**p, 'access_token': key()})
+
+
+def account():
+    """열쇠로 닿는 계정 가운데 다뿌셔 계정의 번호를 찾습니다."""
+    ids = [os.environ.get('IG_USER_ID', '').strip()]
+    if not ids[0]:
+        d = get('debug_token', input_token=key())['data']
+        ids = [i for s in d.get('granular_scopes', []) if s['scope'].startswith('instagram') for i in s.get('target_ids', [])]
+    seen = []
+    for i in dict.fromkeys(ids):
+        name = get(i, fields='id,username').get('username')
+        seen.append(name)
+        if name == USERNAME:
+            return i
+    raise RuntimeError(f'이 열쇠로는 @{USERNAME} 계정에 닿지 못합니다. 닿는 계정: {seen or "없음"}')
+
+
+def first(text):
+    return text.strip().split('\n')[0].strip()
+
+
+def already(uid, text):
+    """같은 설명 글로 이미 올라간 릴스가 있으면 그 번호 (기록에 실패했어도 두 번 올리지 않게)"""
+    for m in get(f'{uid}/media', fields='id,caption', limit=30).get('data', []):
+        if first(m.get('caption') or '') == first(text):
+            return m['id']
+
+
+def reachable(url):
+    try:
+        return requests.head(url, timeout=30, allow_redirects=True).status_code == 200
+    except requests.RequestException:
+        return False
+
+
+def reel(uid, r):
+    # 공개 저장소면 GitHub Pages 주소를 넘기고(알까기와 같은 방식), 아니면 파일을 직접 보냄
+    url = os.environ.get('VIDEO_BASE', '').rstrip('/')
+    url = url and f"{url}/{r['video']}"
+    if url and not reachable(url):
+        url = ''
+    p = {'media_type': 'REELS', **({'video_url': url} if url else {'upload_type': 'resumable'}), 'caption': r['text'], 'share_to_feed': 'true'}
+    if r['cover_ms']:
+        p['thumb_offset'] = r['cover_ms']
+    cid = post(f'{uid}/media', **p)['id']
+    if not url:
+        size = os.path.getsize(r['video'])
+        with open(r['video'], 'rb') as f:
+            call('POST', f'{UPLOAD}/{cid}', data=f, timeout=300,
+                 headers={'Authorization': f'OAuth {key()}', 'offset': '0', 'file_size': str(size)})
+    for _ in range(40):
+        s = get(cid, fields='status_code,status')
+        if s.get('status_code') == 'FINISHED':
+            return post(f'{uid}/media_publish', creation_id=cid)['id']
+        if s.get('status_code') in ('ERROR', 'EXPIRED'):
+            raise RuntimeError('영상 처리 실패: ' + str(s.get('status')))
+        time.sleep(15)
+    raise RuntimeError('영상 처리가 10분 안에 끝나지 않았습니다')
+
+
+def load():
+    with open(QUEUE, encoding='utf-8-sig', newline='') as f:
+        return [{k: (r.get(k) or '').strip() for k in FIELDS} for r in csv.DictReader(f)]
+
+
+def save(rows):
+    with open(QUEUE, 'w', encoding='utf-8-sig', newline='') as f:
+        w = csv.DictWriter(f, FIELDS)
+        w.writeheader()
+        w.writerows(rows)
+
+
+def git(*a):
+    return subprocess.run(['git', *a]).returncode == 0
+
+
+def commit(msg):
+    if not os.environ.get('GITHUB_ACTIONS'):
+        return
+    git('add', QUEUE)
+    if git('diff', '--cached', '--quiet'):
+        return
+    git('commit', '-qm', msg)
+    for _ in range(3):
+        if git('push', '-q', 'origin', 'HEAD:main'):
+            return
+        git('pull', '-q', '--rebase', 'origin', 'main')
+    raise RuntimeError('게시 결과를 저장소에 기록하지 못했습니다')
+
+
+def sync():
+    if not os.environ.get('GITHUB_ACTIONS'):
+        return True
+    return git('fetch', '-q', 'origin', 'main') and git('reset', '-q', '--hard', 'origin/main')
+
+
+def slots(t):
+    """t 앞뒤 하루의 게시 시각"""
+    for d in (-1, 0, 1):
+        for s in SLOTS:
+            h, m = map(int, s.split(':'))
+            yield (t + timedelta(days=d)).replace(hour=h, minute=m, second=0, microsecond=0)
+
+
+def due(rows, t):
+    """지금 올려야 할 게시 시각 (없으면 None)"""
+    last = max(s for s in slots(t) if s <= t)
+    k = f'{last:%Y-%m-%d %H:%M}'
+    if t - last > timedelta(hours=LATE_HOURS) or any(r['slot'] == k and r['status'] in ('posted', 'failed') for r in rows):
+        return None
+    return k
+
+
+def run_post():
+    rows = load()
+    k = due(rows, now())
+    r = next((r for r in rows if r['status'] == 'ready'), None)
+    if not k or not r:
+        log('지금 올릴 것이 없습니다.' if r else '올릴 영상이 남지 않았습니다.')
+        return 0
+    log('게시 시작', r['id'], '시각', k)
+    bad = 0
+    try:
+        if not os.path.exists(r['video']):
+            raise RuntimeError('영상 파일이 없습니다: ' + r['video'])
+        uid = account()
+        pid = already(uid, r['text']) or reel(uid, r)
+        r.update(status='posted', slot=k, result=f'{now():%Y-%m-%d %H:%M} 게시 완료 (id {pid})')
+    except Exception as e:
+        bad = 1
+        r['tries'] = str(int(r['tries'] or 0) + 1)
+        r['result'] = f'{now():%Y-%m-%d %H:%M} 실패: {redact(e)}'[:300]
+        if int(r['tries']) >= TRIES:
+            r.update(status='failed', slot=k)
+    log(r['result'])
+    save(rows)
+    commit(f"게시 결과: {r['id']} {r['status']}")
+    log('남은 영상', sum(x['status'] == 'ready' for x in rows))
+    return bad
+
+
+def run_wait():
+    end = now() + timedelta(minutes=int(os.environ.get('WAIT_MINUTES') or 0))
+    code = 0
+    while True:
+        if not sync():
+            raise SystemExit('최신 게시 목록을 받지 못해, 두 번 올리지 않도록 멈춥니다.')
+        if due(load(), now()):
+            code = run_post()
+        nxt = min(s for s in slots(now()) if s > now())
+        if nxt > end or code or not any(r['status'] == 'ready' for r in load()):
+            log('이번 실행을 마칩니다. 다음 시각', f'{nxt:%m-%d %H:%M}')
+            return code
+        log('기다립니다:', f'{nxt:%m-%d %H:%M}')
+        time.sleep((nxt - now()).total_seconds() + 2)
+
+
+def run_check():
+    log(f'계정 연결 성공: @{USERNAME}', account())
+    rows = load()
+    miss = [r['video'] for r in rows if r['status'] == 'ready' and not os.path.exists(r['video'])]
+    log('올릴 영상', sum(r['status'] == 'ready' for r in rows), '없는 파일', miss)
+    return 1 if miss else 0
+
+
+if __name__ == '__main__':
+    mode = sys.argv[1] if len(sys.argv) > 1 else 'check'
+    if not key():
+        log('아직 IG_TOKEN 이 없어 아무것도 하지 않습니다.')
+        sys.exit(1 if mode == 'check' else 0)
+    sys.exit({'post': run_post, 'wait': run_wait, 'check': run_check}[mode]())
