@@ -11,7 +11,7 @@ from urllib.parse import quote
 import requests
 
 KST = timezone(timedelta(hours=9))
-SLOTS = ('12:30', '20:00')   # 하루 2개
+SLOTS = ('14:00', '18:00')   # 하루 2개
 LATE_HOURS = 4               # 이보다 늦으면 그 시각의 몫은 건너뜀 (한꺼번에 몰아 올리지 않게)
 TRIES = 3
 USERNAME = 'dabbusyeo_asmr'  # 다른 계정에는 절대 올리지 않음
