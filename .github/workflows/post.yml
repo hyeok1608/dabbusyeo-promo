@@ -34,6 +34,6 @@ jobs:
           git config user.email "dabbusyeo-bot@users.noreply.github.com"
           # 비공개 저장소는 무료 실행 시간이 정해져 있어 기다리지 않고, 공개 저장소만 제시간까지 기다림
           if [ "$(gh api "repos/$GITHUB_REPOSITORY" -q .private)" = "false" ]; then
-            export WAIT_MINUTES=320 VIDEO_BASE="https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}"
+            export WAIT_MINUTES=320 VIDEO_BASE="https://raw.githubusercontent.com/$GITHUB_REPOSITORY/main"
           fi
           python post.py "$MODE"

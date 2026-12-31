@@ -91,12 +91,8 @@ def reachable(url):
         return False
 
 
-def reel(uid, r, publish=True):
-    # 공개 저장소면 GitHub Pages 주소를 넘기고(알까기와 같은 방식), 아니면 파일을 직접 보냄
-    url = os.environ.get('VIDEO_BASE', '').rstrip('/')
-    url = url and f"{url}/{r['video']}"
-    if url and not reachable(url):
-        url = ''
+def container(uid, r, url=''):
+    """영상을 인스타그램에 넘기고 처리가 끝나면 그 번호를 돌려줌 (아직 게시하지 않음)"""
     p = {'media_type': 'REELS', **({'video_url': url} if url else {'upload_type': 'resumable'}), 'caption': r['text'], 'share_to_feed': 'true'}
     if r['cover_ms']:
         p['thumb_offset'] = r['cover_ms']
@@ -109,12 +105,33 @@ def reel(uid, r, publish=True):
     for _ in range(40):
         s = get(cid, fields='status_code,status')
         if s.get('status_code') == 'FINISHED':
-            log('영상 처리 끝', '주소로 넘김' if url else '파일로 보냄')
-            return post(f'{uid}/media_publish', creation_id=cid)['id'] if publish else cid
+            return cid
         if s.get('status_code') in ('ERROR', 'EXPIRED'):
             raise RuntimeError('영상 처리 실패: ' + str(s.get('status')))
         time.sleep(15)
     raise RuntimeError('영상 처리가 10분 안에 끝나지 않았습니다')
+
+
+def ways(r):
+    """영상을 넘기는 방법: 파일을 직접 보내기, 공개 주소를 알려 주기 (인스타그램이 한쪽을 가끔 거절해서 번갈아 씀)"""
+    base = os.environ.get('VIDEO_BASE', '').rstrip('/')
+    url = base and f"{base}/{r['video']}"
+    return [('파일', '')] + ([('주소', url)] if url and reachable(url) else [])
+
+
+def reel(uid, r):
+    err = None
+    for name, url in ways(r) * 2:
+        try:
+            cid = container(uid, r, url)
+        except RuntimeError as e:
+            err = e
+            log(f'{name} 방법 실패:', redact(e)[:300])
+            time.sleep(10)
+            continue
+        log('영상 처리 끝:', name)
+        return post(f'{uid}/media_publish', creation_id=cid)['id']   # 게시는 한 번만 (두 번 올라가지 않게)
+    raise err
 
 
 def load():
@@ -244,8 +261,12 @@ def run_check():
     log('올릴 영상', sum(r['status'] == 'ready' for r in rows), '없는 파일', miss)
     r = next((r for r in rows if r['status'] == 'ready'), None)
     if r and not miss:
-        reel(uid, r, publish=False)   # 올리기 직전까지만 해 보고 게시하지 않음 (하루 뒤 저절로 사라짐)
-        log('게시 직전까지 성공:', r['id'])
+        for name, url in ways(r):   # 올리기 직전까지만 해 보고 게시하지 않음 (하루 뒤 저절로 사라짐)
+            try:
+                container(uid, r, url)
+                log(f'{name} 방법으로 게시 직전까지 성공:', r['id'])
+            except RuntimeError as e:
+                log(f'{name} 방법 실패:', redact(e)[:300])
     return 1 if miss else 0
 
 
