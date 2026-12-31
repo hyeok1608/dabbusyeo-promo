@@ -13,7 +13,7 @@ import requests
 KST = timezone(timedelta(hours=9))
 SLOTS = ('14:00', '18:00')   # 하루 2개
 LATE_HOURS = 4               # 이보다 늦으면 그 시각의 몫은 건너뜀 (한꺼번에 몰아 올리지 않게)
-TRIES = 3
+TRIES = 5
 USERNAME = 'dabbusyeo_asmr'  # 다른 계정에는 절대 올리지 않음
 ACCOUNT = '17841433171114815'  # 다뿌셔 계정 번호 (공개된 번호이고 열쇠가 아님)
 HOST = 'https://graph.facebook.com/v26.0'
@@ -215,10 +215,10 @@ def run_wait():
             raise SystemExit('최신 게시 목록을 받지 못해, 두 번 올리지 않도록 멈춥니다.')
         if due(load(), now()):
             bad = run_post()
-            code = code or bad
-            if bad and due(load(), now()) and now() + timedelta(minutes=5) < end:
-                log('5분 뒤에 다시 해 봅니다.')
-                time.sleep(300)
+            code = bad   # 다시 해서 올라갔으면 실패로 치지 않음
+            if bad and due(load(), now()) and now() + timedelta(minutes=2) < end:
+                log('1분 뒤에 다시 해 봅니다.')
+                time.sleep(60)
                 continue
         nxt = min(s for s in slots(now()) if s > now())
         left = any(r['status'] == 'ready' for r in load())

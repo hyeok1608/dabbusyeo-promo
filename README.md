@@ -4,4 +4,4 @@
 - 멈추기: Actions, 릴스 자동 게시, Disable workflow. 한 편만 빼려면 그 줄의 `status`를 `hold`로 바꿉니다.
 - 열쇠: Settings, Secrets and variables, Actions의 `IG_TOKEN`. 코드나 목록에는 절대 적지 않습니다.
 - 확인: Actions, 릴스 자동 게시, Run workflow에서 `check`를 고르면 올리지 않고 연결만 봅니다.
-- 실패하면 세 번까지 다시 시도하고 `result`에 까닭을 적습니다. 같은 설명 글이 이미 올라가 있으면 다시 올리지 않습니다.
+- 실패하면 다섯 번까지 다시 시도하고 `result`에 까닭을 적습니다. 같은 설명 글이 이미 올라가 있으면 다시 올리지 않습니다.
