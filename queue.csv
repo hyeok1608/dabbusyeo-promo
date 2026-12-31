@@ -1,7 +1,7 @@
 ﻿id,video,cover_ms,text,status,slot,tries,result
 r03,videos/r03_keycap.mp4,3600,"책상 위 키캡을 구슬로 다 부숴 봤습니다. 찰칵 소리 좋아하는 친구에게 보내 주세요.
 로블록스에서 '다뿌셔'를 검색하세요.
-#로블록스 #ASMR #키캡 #로블록스게임 #다뿌셔",ready,,,
+#로블록스 #ASMR #키캡 #로블록스게임 #다뿌셔",ready,,1,"2026-12-31 14:00 실패: 400 {'debug_info': {'retriable': False, 'type': 'ProcessingFailedError', 'message': 'Request processing failed'}}"
 r06,videos/r06_bosses.mp4,900,"제일 귀여운 보스는 몇 번인가요? 댓글에 번호로 알려 주세요.
 로블록스에서 '다뿌셔'를 검색하세요.
 #로블록스 #ASMR #귀여운 #로블록스게임 #다뿌셔",ready,,,
