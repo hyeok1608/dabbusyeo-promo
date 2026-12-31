@@ -202,6 +202,15 @@ def run_post():
     return bad
 
 
+def chain(nxt):
+    """다음 시각이 가까우면 이어 기다릴 실행을 하나 불러 둠 (GitHub 예약은 몇 시간씩 빠질 때가 있음)"""
+    lim = int(os.environ.get('WAIT_MINUTES') or 0)
+    if not os.environ.get('GITHUB_ACTIONS') or not lim or nxt - now() > timedelta(minutes=lim - 5):
+        return
+    r = subprocess.run(['gh', 'workflow', 'run', 'post.yml', '-f', 'mode=wait'], capture_output=True, text=True)
+    log('다음 실행을 불러 둠' if r.returncode == 0 else '다음 실행을 부르지 못함: ' + redact(r.stderr)[:200])
+
+
 def run_wait():
     end = now() + timedelta(minutes=int(os.environ.get('WAIT_MINUTES') or 0))
     code = 0
@@ -209,10 +218,18 @@ def run_wait():
         if not sync():
             raise SystemExit('최신 게시 목록을 받지 못해, 두 번 올리지 않도록 멈춥니다.')
         if due(load(), now()):
-            code = run_post()
+            bad = run_post()
+            code = code or bad
+            if bad and due(load(), now()) and now() + timedelta(minutes=5) < end:
+                log('5분 뒤에 다시 해 봅니다.')
+                time.sleep(300)
+                continue
         nxt = min(s for s in slots(now()) if s > now())
-        if nxt > end or code or not any(r['status'] == 'ready' for r in load()):
+        left = any(r['status'] == 'ready' for r in load())
+        if nxt > end or not left:
             log('이번 실행을 마칩니다. 다음 시각', f'{nxt:%m-%d %H:%M}')
+            if left:
+                chain(nxt)
             return code
         log('기다립니다:', f'{nxt:%m-%d %H:%M}')
         time.sleep((nxt - now()).total_seconds() + 2)

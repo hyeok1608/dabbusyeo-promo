@@ -1,23 +1,24 @@
 name: 릴스 자동 게시
 on:
   schedule:
-    - cron: '11,41 * * * *'
+    - cron: '4,14,24,34,44,54 * * * *'
   workflow_dispatch:
     inputs:
       mode:
         description: 'check: 열쇠 확인만, post: 밀린 것 올리기'
         default: check
         type: choice
-        options: [check, post]
+        options: [check, post, wait]
 permissions:
   contents: write
+  actions: write
 concurrency:
-  group: dabbusyeo-post
+  group: dabbusyeo-post-${{ inputs.mode == 'check' && 'check' || 'main' }}
   cancel-in-progress: false
 jobs:
   post:
     runs-on: ubuntu-latest
-    timeout-minutes: 240
+    timeout-minutes: 350
     steps:
       - uses: actions/checkout@v5
         with:
@@ -33,6 +34,6 @@ jobs:
           git config user.email "dabbusyeo-bot@users.noreply.github.com"
           # 비공개 저장소는 무료 실행 시간이 정해져 있어 기다리지 않고, 공개 저장소만 제시간까지 기다림
           if [ "$(gh api "repos/$GITHUB_REPOSITORY" -q .private)" = "false" ]; then
-            export WAIT_MINUTES=200 VIDEO_BASE="https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}"
+            export WAIT_MINUTES=320 VIDEO_BASE="https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}"
           fi
           python post.py "$MODE"
