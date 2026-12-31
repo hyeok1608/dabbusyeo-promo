@@ -113,10 +113,10 @@ def container(uid, r, url=''):
 
 
 def ways(r):
-    """영상을 넘기는 방법: 파일을 직접 보내기, 공개 주소를 알려 주기 (인스타그램이 한쪽을 가끔 거절해서 번갈아 씀)"""
+    """영상을 넘기는 방법: 공개 주소를 알려 주기, 파일을 직접 보내기 (인스타그램이 한쪽을 가끔 거절해서 번갈아 씀)"""
     base = os.environ.get('VIDEO_BASE', '').rstrip('/')
     url = base and f"{base}/{r['video']}"
-    return [('파일', '')] + ([('주소', url)] if url and reachable(url) else [])
+    return ([('주소', url)] if url and reachable(url) else []) + [('파일', '')]
 
 
 def reel(uid, r):
