@@ -15,6 +15,7 @@ SLOTS = ('14:00', '18:00')   # 하루 2개
 LATE_HOURS = 4               # 이보다 늦으면 그 시각의 몫은 건너뜀 (한꺼번에 몰아 올리지 않게)
 TRIES = 3
 USERNAME = 'dabbusyeo_asmr'  # 다른 계정에는 절대 올리지 않음
+ACCOUNT = '17841433171114815'  # 다뿌셔 계정 번호 (공개된 번호이고 열쇠가 아님)
 HOST = 'https://graph.facebook.com/v26.0'
 UPLOAD = 'https://rupload.facebook.com/ig-api-upload/v26.0'
 QUEUE = 'queue.csv'
@@ -64,18 +65,12 @@ def post(path, **p):
 
 
 def account():
-    """열쇠로 닿는 계정 가운데 다뿌셔 계정의 번호를 찾습니다."""
-    ids = [os.environ.get('IG_USER_ID', '').strip()]
-    if not ids[0]:
-        d = get('debug_token', input_token=key())['data']
-        ids = [i for s in d.get('granular_scopes', []) if s['scope'].startswith('instagram') for i in s.get('target_ids', [])]
-    seen = []
-    for i in dict.fromkeys(ids):
-        name = get(i, fields='id,username').get('username')
-        seen.append(name)
-        if name == USERNAME:
-            return i
-    raise RuntimeError(f'이 열쇠로는 @{USERNAME} 계정에 닿지 못합니다. 닿는 계정: {seen or "없음"}')
+    """열쇠가 다뿌셔 계정에 닿는지 확인하고 그 번호를 돌려줍니다."""
+    i = os.environ.get('IG_USER_ID', '').strip() or ACCOUNT
+    seen = get(i, fields='id,username').get('username')
+    if seen == USERNAME:
+        return i
+    raise RuntimeError(f'이 열쇠로는 @{USERNAME} 계정에 닿지 못합니다. 닿은 계정: {seen}')
 
 
 def first(text):
@@ -236,7 +231,13 @@ def run_wait():
 
 
 def run_check():
-    log(f'계정 연결 성공: @{USERNAME}', account())
+    uid = account()
+    log(f'계정 연결 성공: @{USERNAME}', uid)
+    log('최근 게시물 읽기 성공', len(get(f'{uid}/media', fields='id,caption', limit=30).get('data', [])))
+    try:
+        log('게시 한도', get(f'{uid}/content_publishing_limit', fields='quota_usage,config').get('data'))
+    except Exception as e:
+        log('게시 한도는 읽지 못함:', redact(e))
     rows = load()
     miss = [r['video'] for r in rows if r['status'] == 'ready' and not os.path.exists(r['video'])]
     log('올릴 영상', sum(r['status'] == 'ready' for r in rows), '없는 파일', miss)
