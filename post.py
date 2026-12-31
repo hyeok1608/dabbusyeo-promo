@@ -91,7 +91,7 @@ def reachable(url):
         return False
 
 
-def reel(uid, r):
+def reel(uid, r, publish=True):
     # 공개 저장소면 GitHub Pages 주소를 넘기고(알까기와 같은 방식), 아니면 파일을 직접 보냄
     url = os.environ.get('VIDEO_BASE', '').rstrip('/')
     url = url and f"{url}/{r['video']}"
@@ -109,7 +109,8 @@ def reel(uid, r):
     for _ in range(40):
         s = get(cid, fields='status_code,status')
         if s.get('status_code') == 'FINISHED':
-            return post(f'{uid}/media_publish', creation_id=cid)['id']
+            log('영상 처리 끝', '주소로 넘김' if url else '파일로 보냄')
+            return post(f'{uid}/media_publish', creation_id=cid)['id'] if publish else cid
         if s.get('status_code') in ('ERROR', 'EXPIRED'):
             raise RuntimeError('영상 처리 실패: ' + str(s.get('status')))
         time.sleep(15)
@@ -241,6 +242,10 @@ def run_check():
     rows = load()
     miss = [r['video'] for r in rows if r['status'] == 'ready' and not os.path.exists(r['video'])]
     log('올릴 영상', sum(r['status'] == 'ready' for r in rows), '없는 파일', miss)
+    r = next((r for r in rows if r['status'] == 'ready'), None)
+    if r and not miss:
+        reel(uid, r, publish=False)   # 올리기 직전까지만 해 보고 게시하지 않음 (하루 뒤 저절로 사라짐)
+        log('게시 직전까지 성공:', r['id'])
     return 1 if miss else 0
 
 
