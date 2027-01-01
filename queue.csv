@@ -1,105 +1,110 @@
-﻿id,video,cover_ms,text,status,slot,tries,result
+﻿id,video,cover_ms,text,status,slot,tries,result,ai
 r03,videos/r03_keycap.mp4,3600,"책상 위 키캡을 구슬로 다 부숴 봤습니다. 찰칵 소리 좋아하는 친구에게 보내 주세요.
 로블록스에서 '다뿌셔'를 검색하세요.
-#로블록스 #ASMR #키캡 #로블록스게임 #다뿌셔",posted,2026-12-31 14:00,1,2026-12-31 14:06 게시 완료 (id 18005375934046527)
+#로블록스 #ASMR #키캡 #로블록스게임 #다뿌셔",posted,2026-12-31 14:00,1,2026-12-31 14:06 게시 완료 (id 18005375934046527),
 r06,videos/r06_bosses.mp4,900,"나는 3번
 
-#로블록스 #다뿌셔 #귀여운거",posted,2026-12-31 18:00,2,2026-12-31 18:10 게시 완료 (id 18379638040213708)
+#로블록스 #다뿌셔 #귀여운거",posted,2026-12-31 18:00,2,2026-12-31 18:10 게시 완료 (id 18379638040213708),
 r33,videos/r33_legend.mp4,600,"1,018개 한 번에 터뜨리기 💥
 (찍으려고 싹 모아놨음)
 
 다음엔 뭐 뭉칠까
 
-#로블록스 #다뿌셔 #asmr",posted,2027-01-01 14:00,,2027-01-01 14:00 게시 완료 (id 17921578929575132)
+#로블록스 #다뿌셔 #asmr",posted,2027-01-01 14:00,,2027-01-01 14:00 게시 완료 (id 17921578929575132),
 r04,videos/r04_mallow.mp4,1500,"쫀득 쫀득 쫀득
 
-#asmr #마시멜로 #로블록스",posted,2027-01-01 18:00,,2027-01-01 18:00 게시 완료 (id 18129901618934511)
+#asmr #마시멜로 #로블록스",posted,2027-01-01 18:00,,2027-01-01 18:00 게시 완료 (id 18129901618934511),
+s01,videos/s01_story.mp4,500,"첫 손님 한 판 하고 가심
+
+두 판째 기다리는 중...
+
+#로블록스 #게임개발 #다뿌셔",ready,,,,1
 r07,videos/r07_grow.mp4,500,"처음엔 진짜 콩알만 했는데
 
 로블록스 다뿌셔
-#로블록스 #다뿌셔",ready,,,
+#로블록스 #다뿌셔",ready,,,,
 r05,videos/r05_ice.mp4,900,"이 소리 들으려고 얼음만 찾아다님 🧊
 
-#asmr #얼음 #로블록스",ready,,,
+#asmr #얼음 #로블록스",ready,,,,
 r10,videos/r10_blackhole.mp4,600,"얘 깬 사람?
 
-#로블록스 #다뿌셔 #보스전",ready,,,
+#로블록스 #다뿌셔 #보스전",ready,,,,
 r08,videos/r08_mint.mp4,1200,"박하사탕은 못 참지
 
-#로블록스 #asmr #다뿌셔",ready,,,
+#로블록스 #asmr #다뿌셔",ready,,,,
 r09,videos/r09_school.mp4,800,"개학 전에 미리 부숴둠
 
 같은 반 애 태그 ㄱㄱ
-#로블록스 #학교 #다뿌셔",ready,,,
+#로블록스 #학교 #다뿌셔",ready,,,,
 r11,videos/r11_melon.mp4,500,"수박 이렇게 먹는 거 맞죠? 🍉
 
-#로블록스 #수박 #asmr",ready,,,
+#로블록스 #수박 #asmr",ready,,,,
 r13,videos/r13_st4boss.mp4,900,"다 귀여운데 때려야 됨...
 몇 번이 제일 귀여움?
 
-#로블록스 #다뿌셔",ready,,,
+#로블록스 #다뿌셔",ready,,,,
 r12,videos/r12_mug.mp4,500,"엄마 컵 아님 진짜 아님
 
-#로블록스 #다뿌셔 #asmr",ready,,,
+#로블록스 #다뿌셔 #asmr",ready,,,,
 r16,videos/r16_pick.mp4,900,"1 2 3 4 중에 하나만 고르면?
 
-#asmr #로블록스 #다뿌셔",ready,,,
+#asmr #로블록스 #다뿌셔",ready,,,,
 r15,videos/r15_macaron.mp4,500,"마카롱 가격 생각하면 눈물남
 
-#마카롱 #로블록스 #asmr",ready,,,
+#마카롱 #로블록스 #asmr",ready,,,,
 r30,videos/r30_santaboss.mp4,900,"돼지가 산타 모자 쓰고 덤벼요 🎅🐷
 
 로블록스에 다뿌셔 치면 나옴
-#로블록스 #다뿌셔",ready,,,
+#로블록스 #다뿌셔",ready,,,,
 r14,videos/r14_dinoegg.mp4,500,"안에 공룡 없었음. 아마도
 
-#로블록스 #공룡 #asmr",ready,,,
+#로블록스 #공룡 #asmr",ready,,,,
 r20,videos/r20_season.mp4,900,"여름 vs 겨울
 난 겨울
 
-#로블록스 #다뿌셔",ready,,,
+#로블록스 #다뿌셔",ready,,,,
 r17,videos/r17_veggie.mp4,500,"급식에 나온 거 여기서 복수함 🍅
 
-#로블록스 #다뿌셔 #급식",ready,,,
+#로블록스 #다뿌셔 #급식",ready,,,,
 r22,videos/r22_robot.mp4,500,"로봇아 미안 소리가 너무 좋았어
 
-#로블록스 #asmr",ready,,,
+#로블록스 #asmr",ready,,,,
 r18,videos/r18_star.mp4,500,"소원 빌기 전에 깨버림 ⭐
 
-#asmr #로블록스 #다뿌셔",ready,,,
+#asmr #로블록스 #다뿌셔",ready,,,,
 r24,videos/r24_xmas.mp4,900,"맵이 전부 먹을 거라 배고파짐
 케이크 언덕 갈 사람
 
-#로블록스 #다뿌셔",ready,,,
+#로블록스 #다뿌셔",ready,,,,
 r19,videos/r19_eraser.mp4,500,"지우개 가루 치우는 사람 없음
 
-#로블록스 #지우개 #asmr",ready,,,
+#로블록스 #지우개 #asmr",ready,,,,
 r21,videos/r21_jelly.mp4,500,"말랑말랑말랑말랑
 
-#젤리 #asmr #로블록스",ready,,,
+#젤리 #asmr #로블록스",ready,,,,
 r23,videos/r23_snowman.mp4,500,"만드는 데 한 시간 부수는 데 1초 ⛄
 
-#눈사람 #로블록스 #다뿌셔",ready,,,
+#눈사람 #로블록스 #다뿌셔",ready,,,,
 r26,videos/r26_pearl.mp4,500,"자기 전에 틀어놓기 좋은 소리
 
-#asmr #로블록스 #바다",ready,,,
+#asmr #로블록스 #바다",ready,,,,
 r29,videos/r29_candy.mp4,500,"사탕 깨무는 소리 좋아하면 들어와
 
-#asmr #사탕 #로블록스",ready,,,
+#asmr #사탕 #로블록스",ready,,,,
 r27,videos/r27_chalk.mp4,500,"칠판 긁는 소리 아니니까 안심하세요
 
-#분필 #asmr #로블록스 #다뿌셔",ready,,,
+#분필 #asmr #로블록스 #다뿌셔",ready,,,,
 r25,videos/r25_cane.mp4,500,"똑 부러지는 맛 🍬
 
 게임 이름 다뿌셔
-#로블록스 #다뿌셔",ready,,,
+#로블록스 #다뿌셔",ready,,,,
 r28,videos/r28_amber.mp4,500,"보석인데 아깝지도 않나
 
-#로블록스 #asmr #다뿌셔",ready,,,
+#로블록스 #asmr #다뿌셔",ready,,,,
 r31,videos/r31_cookie.mp4,500,"쿠키 한 입만
 아니 한 번만
 
-#쿠키 #로블록스 #asmr",ready,,,
+#쿠키 #로블록스 #asmr",ready,,,,
 r32,videos/r32_castle.mp4,500,"기사님 성 좀 부술게요 🏰
 
-#로블록스 #다뿌셔 #asmr",ready,,,
+#로블록스 #다뿌셔 #asmr",ready,,,,

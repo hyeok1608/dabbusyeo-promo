@@ -19,7 +19,7 @@ ACCOUNT = '17841433171114815'  # 다뿌셔 계정 번호 (공개된 번호이고
 HOST = 'https://graph.facebook.com/v26.0'
 UPLOAD = 'https://rupload.facebook.com/ig-api-upload/v26.0'
 QUEUE = 'queue.csv'
-FIELDS = ['id', 'video', 'cover_ms', 'text', 'status', 'slot', 'tries', 'result']
+FIELDS = ['id', 'video', 'cover_ms', 'text', 'status', 'slot', 'tries', 'result', 'ai']   # ai: 1이면 AI 음성이 든 영상이라고 표시함 (인스타그램 규칙)
 
 
 def now():
@@ -96,6 +96,8 @@ def container(uid, r, url=''):
     p = {'media_type': 'REELS', **({'video_url': url} if url else {'upload_type': 'resumable'}), 'caption': r['text'], 'share_to_feed': 'true'}
     if r['cover_ms']:
         p['thumb_offset'] = r['cover_ms']
+    if r['ai']:
+        p['is_ai_generated'] = 'true'
     cid = post(f'{uid}/media', **p)['id']
     if not url:
         size = os.path.getsize(r['video'])
